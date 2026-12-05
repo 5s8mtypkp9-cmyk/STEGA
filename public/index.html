@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e0d">
+  <meta name="description" content="STEGA chiffre et dissimule vos messages dans des images PNG, directement sur votre appareil.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>STEGA</title>
+  <link rel="icon" href="./assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">Aller au contenu</a>
+  <header class="topbar">
+    <div class="top-inner wrap">
+      <a class="wordmark" href="#home" aria-label="STEGA"><img src="./assets/logo.png" width="36" height="36" alt=""><span>STEGA<span class="wordmark-dot">.</span></span></a>
+      <nav class="nav" aria-label="Navigation principale" data-label="navigation">
+        <a href="#home" data-t="home">Accueil</a>
+        <a href="#encrypt" data-t="encrypt">Chiffrer</a>
+        <a href="#decrypt" data-t="decrypt">Déchiffrer</a>
+      </nav>
+      <div class="top-tools">
+        <button type="button" class="language-button" id="language-toggle" aria-label="Switch to English">EN</button>
+        <a class="settings-button" href="#settings" data-label="settings" aria-label="Paramètres et aide"><span class="icon i-settings" aria-hidden="true"></span><span data-t="help">Aide</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript><p>JavaScript est requis pour traiter les images localement. / JavaScript is required to process images locally.</p></noscript>
+    <div id="update" class="update" hidden role="status"><span data-t="updateReady">Une mise à jour est disponible.</span><button id="apply-update" type="button" class="button secondary" data-t="updateButton">Actualiser</button></div>
+    <section id="home" class="page" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="local-label"><span aria-hidden="true"></span><span data-t="local">Traitement 100 % local</span></div>
+          <h1 id="home-title" tabindex="-1"><span data-t="headline">Un secret caché</span><br><em data-t="headlineAccent">dans une image.</em></h1>
+          <p data-t="intro">Chiffrez un message et glissez-le dans les pixels d’une image. Seule une personne qui connaît le mot de passe pourra le lire.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-ticks"></div>
+          <div class="art-frame"><img src="./assets/pixels.png" alt="" width="576" height="340"></div>
+          <span class="art-corner tl"></span><span class="art-corner tr"></span><span class="art-corner bl"></span><span class="art-corner br"></span>
+        </div>
+      </div>
+      <div class="home-actions">
+        <a class="action action-primary" href="#encrypt">
+          <span class="action-icon"><span class="icon i-lock" aria-hidden="true"></span></span>
+          <span class="action-text"><strong data-t="startEncrypt">Chiffrer un message</strong><span data-t="encryptDescription">Créez une image PNG qui contient votre message.</span></span>
+          <span class="icon i-arrow action-arrow" aria-hidden="true"></span>
+        </a>
+        <a class="action" href="#decrypt">
+          <span class="action-icon"><span class="icon i-unlock" aria-hidden="true"></span></span>
+          <span class="action-text"><strong data-t="startDecrypt">Déchiffrer une image</strong><span data-t="decryptDescription">Lisez le message caché dans un PNG reçu.</span></span>
+          <span class="icon i-arrow action-arrow" aria-hidden="true"></span>
+        </a>
+      </div>
+    </section>
+
+    <section id="encrypt" class="page work-page" aria-labelledby="encrypt-title" hidden>
+      <div class="page-heading">
+        <a class="back-link" href="#home"><span class="icon i-arrow" aria-hidden="true"></span><span data-t="home">Accueil</span></a>
+        <h1 id="encrypt-title" tabindex="-1" data-t="startEncrypt">Chiffrer un message</h1>
+        <p data-t="encryptIntro">Choisissez une image, écrivez votre message et protégez-le par un mot de passe.</p>
+      </div>
+      <div class="workspace">
+        <form id="encrypt-form" class="panel workflow" novalidate autocomplete="off">
+          <fieldset>
+            <legend data-t="originalImage">Image originale</legend>
+            <label class="file-field" id="encrypt-drop">
+              <input id="encrypt-file" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" aria-describedby="encrypt-file-hint">
+              <span class="icon i-image" aria-hidden="true"></span>
+              <span><strong data-t="chooseImage">Choisir une image</strong><small id="encrypt-file-hint" data-t="accepted">PNG, JPEG ou WebP · 52 Mio max.</small></span>
+            </label>
+            <div class="import-preview" id="encrypt-import" hidden>
+              <img id="encrypt-preview" data-alt="originalImage" alt="Image originale">
+              <span id="encrypt-file-name" class="filename"></span>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend data-t="secret">Message secret</legend>
+            <label class="sr-only" for="message" data-t="secret">Message secret</label>
+            <textarea id="message" rows="4" maxlength="262144" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="capacity-text" data-placeholder="messagePlaceholder"></textarea>
+            <div class="capacity-row">
+              <span id="capacity-text"></span>
+              <progress id="capacity-bar" max="1" value="0" data-label="capacityLabel" aria-label="Capacité de l’image"></progress>
+            </div>
+          </fieldset>
+          <fieldset class="passwords">
+            <legend class="sr-only" data-t="password">Mot de passe</legend>
+            <div>
+              <label for="encrypt-password" data-t="password">Mot de passe</label>
+              <div class="password-input">
+                <input id="encrypt-password" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="256" aria-describedby="password-hint">
+                <button type="button" data-reveal="encrypt-password" aria-pressed="false" data-label="showPassword" title="Afficher le mot de passe"><span class="icon i-eye" aria-hidden="true"></span></button>
+              </div>
+            </div>
+            <div>
+              <label for="confirmation" data-t="confirmation">Confirmer le mot de passe</label>
+              <div class="password-input">
+                <input id="confirmation" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="256">
+                <button type="button" data-reveal="confirmation" aria-pressed="false" data-label="showPassword" title="Afficher le mot de passe"><span class="icon i-eye" aria-hidden="true"></span></button>
+              </div>
+            </div>
+            <p class="hint password-hint" id="password-hint" data-t="passwordHint">Au moins 12 caractères. Préférez une longue phrase de passe avec des mots tirés au hasard.</p>
+          </fieldset>
+          <p id="encrypt-error" class="error" role="alert" hidden></p>
+          <p id="encrypt-status" class="sr-only" role="status"></p>
+          <button id="generate" class="button primary full" type="submit"><span class="icon i-lock" aria-hidden="true"></span><span data-t="generate">Générer le PNG</span></button>
+        </form>
+        <aside class="panel result-panel" aria-labelledby="encrypt-result-title">
+          <h2 id="encrypt-result-title" data-t="resultImage">Image générée</h2>
+          <div id="encrypt-empty" class="result-empty"><span class="icon i-image" aria-hidden="true"></span><p data-t="imageEmpty">Votre PNG apparaîtra ici.</p></div>
+          <div id="encrypt-result" hidden>
+            <img id="output-preview" class="output-preview" data-alt="resultImage" alt="Image générée">
+            <p id="output-meta" class="hint"></p>
+            <div class="result-actions">
+              <a id="download" class="button primary" download="STEGA.png"><span class="icon i-download" aria-hidden="true"></span><span data-t="download">Télécharger</span></a>
+              <button id="share" type="button" class="button secondary" hidden><span class="icon i-share" aria-hidden="true"></span><span data-t="share">Partager</span></button>
+            </div>
+            <p class="share-hint"><span class="icon i-info" aria-hidden="true"></span><span data-t="shareHint">Sur WhatsApp, joignez le PNG en tant que document. L’envoi comme photo peut effacer le message.</span></p>
+            <p id="share-error" class="error" role="alert" hidden></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="decrypt" class="page work-page" aria-labelledby="decrypt-title" hidden>
+      <div class="page-heading">
+        <a class="back-link" href="#home"><span class="icon i-arrow" aria-hidden="true"></span><span data-t="home">Accueil</span></a>
+        <h1 id="decrypt-title" tabindex="-1" data-t="startDecrypt">Déchiffrer une image</h1>
+        <p data-t="decryptIntro">Ouvrez le PNG original reçu et saisissez le mot de passe convenu.</p>
+      </div>
+      <div class="workspace">
+        <form id="decrypt-form" class="panel workflow" novalidate autocomplete="off">
+          <fieldset>
+            <legend data-t="receivedImage">Image reçue</legend>
+            <label class="file-field" id="decrypt-drop">
+              <input id="decrypt-file" type="file" accept=".png,image/png" aria-describedby="decrypt-file-hint">
+              <span class="icon i-image" aria-hidden="true"></span>
+              <span><strong data-t="choosePng">Choisir un PNG</strong><small id="decrypt-file-hint" data-t="acceptedPng">Fichier PNG original · 52 Mio max.</small></span>
+            </label>
+            <div class="import-preview" id="decrypt-import" hidden>
+              <img id="decrypt-preview" data-alt="receivedImage" alt="Image reçue">
+              <span id="decrypt-file-name" class="filename"></span>
+            </div>
+          </fieldset>
+          <div>
+            <label for="decrypt-password" data-t="password">Mot de passe</label>
+            <div class="password-input">
+              <input id="decrypt-password" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="256">
+              <button type="button" data-reveal="decrypt-password" aria-pressed="false" data-label="showPassword" title="Afficher le mot de passe"><span class="icon i-eye" aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <p id="decrypt-error" class="error" role="alert" hidden></p>
+          <p id="decrypt-status" class="sr-only" role="status"></p>
+          <button id="decrypt-button" class="button primary full" type="submit"><span class="icon i-unlock" aria-hidden="true"></span><span data-t="decryptButton">Déchiffrer le message</span></button>
+        </form>
+        <aside class="panel result-panel" aria-labelledby="decrypted-title">
+          <h2 id="decrypted-title" data-t="originalMessage">Message original</h2>
+          <div id="decrypt-empty" class="result-empty"><span class="icon i-lock" aria-hidden="true"></span><p data-t="messageEmpty">Le message déchiffré apparaîtra ici.</p></div>
+          <div id="decrypt-result" hidden>
+            <label for="plaintext" class="sr-only" data-t="originalMessage">Message original</label>
+            <textarea id="plaintext" class="plaintext" readonly rows="7" dir="auto" spellcheck="false" autocomplete="off"></textarea>
+            <button id="copy" type="button" class="button secondary"><span class="icon i-copy" aria-hidden="true"></span><span data-t="copy">Copier le message</span></button>
+            <p id="copy-status" class="hint" role="status"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="settings" class="page work-page" aria-labelledby="settings-title" hidden>
+      <div class="page-heading">
+        <a class="back-link" href="#home"><span class="icon i-arrow" aria-hidden="true"></span><span data-t="home">Accueil</span></a>
+        <h1 id="settings-title" tabindex="-1" data-t="settings">Paramètres et aide</h1>
+      </div>
+      <div class="workspace settings-grid">
+        <div class="panel preferences">
+          <h2 data-t="preferences">Préférences</h2>
+          <label for="language" data-t="language">Langue</label>
+          <select id="language"><option value="fr">Français</option><option value="en">English</option></select>
+          <label for="theme" data-t="theme">Apparence</label>
+          <select id="theme"><option value="dark" data-t="dark">Sombre</option><option value="light" data-t="light">Claire</option></select>
+          <p class="version">STEGA <span data-version>1.0.0</span></p>
+        </div>
+        <div class="panel help">
+          <details open><summary data-t="install">Installer STEGA</summary>
+            <p data-t="installIos"></p><p data-t="installAndroid"></p><p data-t="installDesktop"></p><p data-t="installOffline"></p>
+            <button id="install-button" type="button" class="button primary" hidden data-t="installButton">Installer</button>
+            <p id="offline-status" class="hint" role="status"></p>
+          </details>
+          <details><summary data-t="helpShare">Partager sur WhatsApp</summary>
+            <ol><li data-t="whatsapp1"></li><li data-t="whatsapp2"></li><li data-t="whatsapp3"></li></ol>
+            <p data-t="otherShare"></p>
+          </details>
+          <details><summary data-t="how">Fonctionnement</summary><p data-t="howText"></p><p data-t="formats"></p></details>
+          <details><summary data-t="privacy">Confidentialité</summary><p data-t="privacyText"></p><p data-t="privacyHost"></p></details>
+          <details><summary data-t="limits">Limites de sécurité</summary><p data-t="limitsText"></p><p data-t="limitsExtra"></p></details>
+        </div>
+      </div>
+    </section>
+
+    <p id="environment" class="error" role="alert" hidden></p>
+  </main>
+  <footer class="footer wrap">
+    <div><span class="footer-brand">STEGA<span class="wordmark-dot">.</span></span><span class="footer-divider"></span><span>v<span data-version>1.0.0</span></span></div>
+    <span class="footer-local"><span class="icon i-shield" aria-hidden="true"></span><span data-t="footerLocal">Sans compte. Sans envoi automatique.</span></span>
+    <a href="#settings" data-t="settings">Paramètres et aide</a>
+  </footer>
+</body>
+</html>
